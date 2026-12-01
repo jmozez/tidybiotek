@@ -33,8 +33,9 @@
 bio_advise <- function(x, question = c("dose_response", "qpcr", "elisa", "kinetics", "growth", "expression"), ...) {
   question <- rlang::arg_match(question)
   if (!is.data.frame(x)) cli::cli_abort("{.arg x} must be a data frame.")
-  rows <- list(bio_check("Rows", nrow(x)))
-  add <- function(check, value, meaning = "") rows[[length(rows) + 1]] <<- bio_check(check, value, meaning)
+  ck <- new.env()
+  ck$rows <- list(bio_check("Rows", nrow(x)))
+  add <- function(check, value, meaning = "") ck$rows[[length(ck$rows) + 1]] <- bio_check(check, value, meaning)
   num <- names(x)[vapply(x, is.numeric, logical(1))]
   if (length(num)) add("Numeric columns", paste(num, collapse = ", "))
   if (anyNA(x)) add("Missing values", sum(is.na(x)), "decide before fitting whether they are failed wells (drop) or below detection (censored)")
@@ -71,7 +72,7 @@ bio_advise <- function(x, question = c("dose_response", "qpcr", "elisa", "kineti
       step("Display", "Volcano and MA plots", "", "autoplot(de)")
     )
   )
-  structure(list(question = question, checks = do.call(rbind, rows), advice = adv), class = "bio_advice")
+  structure(list(question = question, checks = do.call(rbind, ck$rows), advice = adv), class = "bio_advice")
 }
 
 bio_check <- function(check, value, meaning = "") tibble::tibble(check = check, value = as.character(value), meaning = meaning)
