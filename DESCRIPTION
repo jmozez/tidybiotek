@@ -54,3 +54,4 @@ Language: en-NZ
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.1
+VignetteBuilder: knitr

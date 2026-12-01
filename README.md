@@ -218,6 +218,16 @@ bio_homology_cv(ecoli_cds, protein, v = 5, k = 2, threshold = 0.2)
 #> 5 <split [61/15]> Fold5
 ```
 
+## Ask tidyvisor
+
+`bio_interpret()` explains a fitted result in plain sentences: the
+potency, fold change or kinetic constants with their intervals, what to
+check next (plateaus, reference genes, multiple testing) and how to
+report it, with the Results sentence, figure and methods for the paper.
+`bio_advise()` recommends the design and analysis before the data are
+collected. With [tidyvisor](https://tidyvisor.in4metrix.dev) installed,
+`tidyvisor()` calls them for you.
+
 ## Data
 
 `ecoli_cds` comes from NCBI RefSeq NC_000913.3, `dnase_elisa` and
