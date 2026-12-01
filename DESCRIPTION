@@ -45,6 +45,7 @@ Imports:
     vctrs (>= 0.6.0),
     yardstick (>= 1.2.0)
 Suggests: 
+    drc,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)

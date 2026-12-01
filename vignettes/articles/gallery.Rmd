@@ -3,7 +3,10 @@ title: "Gallery"
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, dpi = 110, message = FALSE)
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5,
+  dpi = 110, message = FALSE
+)
 ```
 
 Every plot tidybiotek draws, with the code. All are ggplot2 objects.
