@@ -1,10 +1,11 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# tidybiotek
+# tidybiotek <a href="https://tidybiotek.in4metrix.dev/"><img src="man/figures/logo.png" align="right" height="139" alt="tidybiotek website" /></a>
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/jmozez/tidybiotek/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jmozez/tidybiotek/actions/workflows/R-CMD-check.yaml)
+[![Test coverage](https://github.com/jmozez/tidybiotek/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/jmozez/tidybiotek/actions/workflows/test-coverage.yaml)
 [![Lint](https://github.com/jmozez/tidybiotek/actions/workflows/lint.yaml/badge.svg)](https://github.com/jmozez/tidybiotek/actions/workflows/lint.yaml)
 [![Website deploy](https://github.com/jmozez/tidybiotek/actions/workflows/vercel.yaml/badge.svg)](https://github.com/jmozez/tidybiotek/actions/workflows/vercel.yaml)
 [![GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/jmozez/tidybiotek)
