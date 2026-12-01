@@ -136,18 +136,22 @@ bio_interpret.bio_assay <- function(x, ...) {
   lab <- bio_label(x, meta$by)
   switch(meta$assay,
     dose_response = {
-      lines <- sprintf("%s: %s = %s (95%% CI %s to %s), Hill slope %s%s.", lab, x$type, bio_num(x$ec50), bio_num(x$ec50_low), bio_num(x$ec50_high), bio_num(x$hill),
-                       ifelse(x$converged, "", "; the fit did not converge"))
+      lines <- sprintf(
+        "%s: %s = %s (95%% CI %s to %s), Hill slope %s%s.", lab, x$type, bio_num(x$ec50), bio_num(x$ec50_low), bio_num(x$ec50_high), bio_num(x$hill),
+        ifelse(x$converged, "", "; the fit did not converge")
+      )
       ord <- order(x$ec50)
       after <- c(
         if (nrow(x) > 1) sprintf("Most potent: %s. Compare potencies by their ratio with its interval, not by whether each IC50 is 'significant'.", lab[ord[1]]),
         "Check every curve reaches both plateaus in the plot (autoplot(fit)); a missing plateau makes the IC50 unreliable.",
         "A Hill slope far from 1 (or -1) suggests cooperativity, several binding sites or an assay artefact: say which."
       )
-      paper <- c(sprintf("Results: 'The %s of %s was %s (95%% CI %s to %s).'", x$type[1], lab[1], bio_num(x$ec50[1]), bio_num(x$ec50_low[1]), bio_num(x$ec50_high[1])),
+      paper <- c(
+        sprintf("Results: 'The %s of %s was %s (95%% CI %s to %s).'", x$type[1], lab[1], bio_num(x$ec50[1]), bio_num(x$ec50_low[1]), bio_num(x$ec50_high[1])),
         "Figure: the fitted curves over the replicate points on a log concentration axis: autoplot(fit)", bio_fig_rules,
         "Table: bottom, top, IC50/EC50 with interval and Hill slope for each compound.",
-        bio_methods("the four-parameter logistic model, how the interval was computed, replicates per concentration"))
+        bio_methods("the four-parameter logistic model, how the interval was computed, replicates per concentration")
+      )
       bio_interp(list(Potency = lines), after, paper)
     },
     qpcr = {
@@ -161,34 +165,46 @@ bio_interpret.bio_assay <- function(x, ...) {
         "Confirm the reference genes did not change with treatment, and that efficiencies were 90-110% (otherwise use the Pfaffl method).",
         "A fold change below about 2 is within what qPCR often cannot resolve; say so before calling it biological."
       )
-      paper <- c("Results: give each gene's fold change with its 95% CI and adjusted p-value, against the control.",
+      paper <- c(
+        "Results: give each gene's fold change with its 95% CI and adjusted p-value, against the control.",
         "Figure: fold changes on a log2 axis with intervals and a line at 1: autoplot(result)", bio_fig_rules,
-        bio_methods("the reference genes and their validation, efficiencies, biological and technical replicates, the ddCt or Pfaffl method; follow the MIQE guidelines"))
+        bio_methods("the reference genes and their validation, efficiencies, biological and technical replicates, the ddCt or Pfaffl method; follow the MIQE guidelines")
+      )
       bio_interp(list(Expression = lines), after, paper)
     },
     elisa = {
       unk <- if ("is_standard" %in% names(x)) x[!x$is_standard, ] else x
       ext <- if ("extrapolated" %in% names(unk)) sum(unk$extrapolated, na.rm = TRUE) else 0
-      lines <- c(sprintf("%d samples quantified from the standard curve.", nrow(unk)),
-        if (ext > 0) sprintf("%d values are extrapolated beyond the standards: report them as outside the range, or dilute and rerun.", ext) else "Every value lies within the range of the standards.")
-      bio_interp(list(Quantification = lines),
+      lines <- c(
+        sprintf("%d samples quantified from the standard curve.", nrow(unk)),
+        if (ext > 0) sprintf("%d values are extrapolated beyond the standards: report them as outside the range, or dilute and rerun.", ext) else "Every value lies within the range of the standards."
+      )
+      bio_interp(
+        list(Quantification = lines),
         c("Report intra- and inter-assay CVs (assay_cv_error()).", "Check recovery of a spiked control if the matrix may interfere."),
-        c("Methods: the standard-curve model (four-parameter logistic), the range of the standards, dilutions and how values outside the range were handled.", bio_fig_rules))
+        c("Methods: the standard-curve model (four-parameter logistic), the range of the standards, dilutions and how values outside the range were handled.", bio_fig_rules)
+      )
     },
     enzyme_kinetics = {
       lines <- sprintf("%s: Vmax = %s (SE %s), Km = %s (SE %s), from %d points.", lab, bio_num(x$vmax), bio_num(x$vmax_se), bio_num(x$km), bio_num(x$km_se), x$nobs)
-      after <- c(if (nrow(x) > 1) "Compare conditions: a higher Km at the same Vmax suggests competitive inhibition; a lower Vmax at the same Km, non-competitive.",
-        "Check the substrate range spans about 0.2 to 5 Km; outside it one parameter is poorly determined.")
-      paper <- c(sprintf("Results: 'Km was %s and Vmax %s (%s).'", bio_num(x$km[1]), bio_num(x$vmax[1]), lab[1]),
+      after <- c(
+        if (nrow(x) > 1) "Compare conditions: a higher Km at the same Vmax suggests competitive inhibition; a lower Vmax at the same Km, non-competitive.",
+        "Check the substrate range spans about 0.2 to 5 Km; outside it one parameter is poorly determined."
+      )
+      paper <- c(
+        sprintf("Results: 'Km was %s and Vmax %s (%s).'", bio_num(x$km[1]), bio_num(x$vmax[1]), lab[1]),
         "Figure: rate against substrate with the fitted curve (autoplot(fit)); a Lineweaver-Burk plot may be shown, but fit by non-linear least squares.", bio_fig_rules,
-        bio_methods("non-linear least squares Michaelis-Menten fit, enzyme concentration, temperature and pH"))
+        bio_methods("non-linear least squares Michaelis-Menten fit, enzyme concentration, temperature and pH")
+      )
       bio_interp(list(Kinetics = lines), after, paper)
     },
     monod = {
       lines <- sprintf("%s: mu_max = %s per hour (doubling time %s h), Ks = %s, yield = %s.", lab, bio_num(x$mu_max), bio_num(x$doubling_time), bio_num(x$ks), bio_num(x$yield))
-      bio_interp(list(Growth = lines),
+      bio_interp(
+        list(Growth = lines),
         c("mu_max and Ks are correlated: compare reactors on both, with intervals.", "Use several reactors per condition before comparing conditions."),
-        c("Figure: biomass and substrate over time with the fitted model (autoplot(fit)).", bio_fig_rules, bio_methods("the Monod model, initial conditions and how biomass was measured")))
+        c("Figure: biomass and substrate over time with the fitted model (autoplot(fit)).", bio_fig_rules, bio_methods("the Monod model, initial conditions and how biomass was measured"))
+      )
     },
     cli::cli_abort("No interpretation for assay type {.val {meta$assay}}.")
   )
@@ -199,21 +215,32 @@ bio_interpret.bio_omics <- function(x, ...) {
   meta <- bio_meta(x)
   if (identical(meta$analysis, "enrichment")) {
     sig <- x[x$p_adj < 0.05, ]
-    lines <- c(sprintf("%d of %d gene sets are over-represented (adjusted p < 0.05).", nrow(sig), nrow(x)),
-      if (nrow(sig)) sprintf("%s: %d of %d genes, %s-fold enriched (adjusted %s).", sig$gene_set, sig$overlap, sig$set_size, bio_num(sig$fold_enrichment), vapply(sig$p_adj, bio_p, "")))
-    return(bio_interp(list(Enrichment = lines),
+    lines <- c(
+      sprintf("%d of %d gene sets are over-represented (adjusted p < 0.05).", nrow(sig), nrow(x)),
+      if (nrow(sig)) sprintf("%s: %d of %d genes, %s-fold enriched (adjusted %s).", sig$gene_set, sig$overlap, sig$set_size, bio_num(sig$fold_enrichment), vapply(sig$p_adj, bio_p, ""))
+    )
+    return(bio_interp(
+      list(Enrichment = lines),
       c("Enrichment depends on the cut-off that defined the gene list; check the result holds at another cut-off, or use a rank-based method.", "Use the genes tested as the universe."),
-      c("Methods: the gene-set collection and its version, the universe, the test (hypergeometric) and the multiple-testing correction.")))
+      c("Methods: the gene-set collection and its version, the universe, the test (hypergeometric) and the multiple-testing correction.")
+    ))
   }
-  up <- sum(x$p_adj < 0.05 & x$log2fc > 0); down <- sum(x$p_adj < 0.05 & x$log2fc < 0)
-  lines <- c(sprintf("%d features tested (%s vs %s): %d up and %d down at a false discovery rate of 5%%.", nrow(x), meta$treatment, meta$reference, up, down),
-    sprintf("Moderated t-tests borrowed %s prior degrees of freedom from the other features.", bio_num(meta$df_prior)))
-  after <- c("Look at effect sizes as well as significance: a filter on |log2 fold change| (for example above 1) gives genes that change enough to matter.",
+  up <- sum(x$p_adj < 0.05 & x$log2fc > 0)
+  down <- sum(x$p_adj < 0.05 & x$log2fc < 0)
+  lines <- c(
+    sprintf("%d features tested (%s vs %s): %d up and %d down at a false discovery rate of 5%%.", nrow(x), meta$treatment, meta$reference, up, down),
+    sprintf("Moderated t-tests borrowed %s prior degrees of freedom from the other features.", bio_num(meta$df_prior))
+  )
+  after <- c(
+    "Look at effect sizes as well as significance: a filter on |log2 fold change| (for example above 1) gives genes that change enough to matter.",
     "Go on to enrichment of the significant genes (bio_enrich()) rather than reading single genes one at a time.",
-    "Validate a few key genes by qPCR in independent samples.")
-  paper <- c(sprintf("Results: '%d genes were up- and %d down-regulated in %s (FDR < 0.05).'", up, down, meta$treatment),
+    "Validate a few key genes by qPCR in independent samples."
+  )
+  paper <- c(
+    sprintf("Results: '%d genes were up- and %d down-regulated in %s (FDR < 0.05).'", up, down, meta$treatment),
     "Figure: a volcano plot (autoplot(de)) with the thresholds marked.", bio_fig_rules,
-    bio_methods("normalisation (log2 CPM), the moderated t-test, the FDR method; deposit the raw data (GEO or ArrayExpress)"))
+    bio_methods("normalisation (log2 CPM), the moderated t-test, the FDR method; deposit the raw data (GEO or ArrayExpress)")
+  )
   bio_interp(list(`Differential expression` = lines), after, paper)
 }
 # nolint end
