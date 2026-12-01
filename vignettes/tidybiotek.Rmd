@@ -8,7 +8,10 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, dpi = 110, message = FALSE)
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5,
+  dpi = 110, message = FALSE
+)
 ```
 
 tidybiotek covers the everyday analyses of a biotechnology lab: sequences,
@@ -65,7 +68,9 @@ The delta-delta Ct method against two reference genes:
 q <- bio_qpcr_ddct(qpcr_sim, ct, gene, sample, treatment,
   reference_genes = c("gapA", "rpoD"), control = "control"
 )
-tidy(q) |> filter(treatment != "control") |> select(gene, treatment, fold_change, conf.low, conf.high)
+tidy(q) |>
+  filter(treatment != "control") |>
+  select(gene, treatment, fold_change, conf.low, conf.high)
 ```
 
 ## Enzyme kinetics
