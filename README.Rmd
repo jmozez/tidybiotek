@@ -14,10 +14,11 @@ knitr::opts_chunk$set(
 )
 ```
 
-# tidybiotek
+# tidybiotek <a href="https://tidybiotek.in4metrix.dev/"><img src="man/figures/logo.png" align="right" height="139" alt="tidybiotek website" /></a>
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/jmozez/tidybiotek/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jmozez/tidybiotek/actions/workflows/R-CMD-check.yaml)
+[![Test coverage](https://github.com/jmozez/tidybiotek/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/jmozez/tidybiotek/actions/workflows/test-coverage.yaml)
 [![Lint](https://github.com/jmozez/tidybiotek/actions/workflows/lint.yaml/badge.svg)](https://github.com/jmozez/tidybiotek/actions/workflows/lint.yaml)
 [![Website deploy](https://github.com/jmozez/tidybiotek/actions/workflows/vercel.yaml/badge.svg)](https://github.com/jmozez/tidybiotek/actions/workflows/vercel.yaml)
 [![GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/jmozez/tidybiotek)
@@ -160,6 +161,16 @@ recipes::bake(rec, new_data = NULL) |> head(3)
 set.seed(1)
 bio_homology_cv(ecoli_cds, protein, v = 5, k = 2, threshold = 0.2)
 ```
+
+## Ask tidyvisor
+
+`bio_interpret()` explains a fitted result in plain sentences: the
+potency, fold change or kinetic constants with their intervals, what to
+check next (plateaus, reference genes, multiple testing) and how to
+report it, with the Results sentence, figure and methods for the paper.
+`bio_advise()` recommends the design and analysis before the data are
+collected. With [tidyvisor](https://tidyvisor.in4metrix.dev) installed,
+`tidyvisor()` calls them for you.
 
 ## Data
 

@@ -11,3 +11,4 @@
 ^pkgdown$
 ^vercel\.json$
 ^\.vercelignore$
+^vignettes/articles$

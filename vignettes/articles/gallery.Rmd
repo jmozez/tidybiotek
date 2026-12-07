@@ -1,0 +1,63 @@
+---
+title: "Gallery"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5,
+  dpi = 110, message = FALSE
+)
+```
+
+Every plot tidybiotek draws, with the code. All are ggplot2 objects.
+
+```{r setup}
+library(tidybiotek)
+library(ggplot2)
+```
+
+## Dose-response curves
+
+```{r dose}
+autoplot(bio_dose_response(dose_response_sim, dose, response, .by = compound))
+```
+
+## ELISA standard curves
+
+DNase ELISA, one curve per run (`dnase_elisa`):
+
+```{r elisa}
+autoplot(bio_elisa_quant(dnase_elisa, density, conc, .by = run))
+```
+
+## qPCR fold changes
+
+```{r qpcr}
+autoplot(bio_qpcr_ddct(qpcr_sim, ct, gene, sample, treatment,
+  reference_genes = c("gapA", "rpoD"), control = "control"
+))
+```
+
+## Michaelis-Menten kinetics
+
+```{r kinetics}
+autoplot(bio_enzyme_kinetics(puromycin_kinetics, substrate, rate, .by = state))
+```
+
+## Monod growth in a bioreactor
+
+```{r monod}
+autoplot(bio_monod_growth(fermentation_sim, time_h, biomass_g_l,
+  substrate = glucose_g_l, .by = reactor
+))
+```
+
+## Volcano and MA plots
+
+```{r omics}
+de <- bio_diff_expr(expression_sim, gene, sample, count, condition,
+  treatment = "stress", reference = "control", transform = "log2_cpm"
+)
+autoplot(de)
+autoplot(de, type = "ma")
+```

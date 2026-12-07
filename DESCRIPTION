@@ -45,6 +45,7 @@ Imports:
     vctrs (>= 0.6.0),
     yardstick (>= 1.2.0)
 Suggests: 
+    drc,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)
@@ -54,3 +55,4 @@ Language: en-NZ
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.1
+VignetteBuilder: knitr
