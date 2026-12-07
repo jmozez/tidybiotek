@@ -50,19 +50,42 @@ cleanly on any system.
 
 ## Installation
 
-Install the development version from GitHub:
+The quickest and most reliable way to install `tidybiotek` is from r-universe,
+which serves ready-made binaries for Windows and macOS. You do not need
+Rtools, Xcode or a compiler:
 
-``` r
-# install.packages("remotes")
-remotes::install_github("jmozez/tidybiotek")
+```r
+install.packages(
+  "tidybiotek",
+  repos = c("https://jmozez.r-universe.dev", "https://cloud.r-project.org")
+)
 ```
 
-[tidyvisor](https://github.com/jmozez/tidyvisor) is the companion
-statistical advisor for study design, power, assumptions and
-interpretation. It is optional: tidybiotek works on its own.
+Listing both repositories means every dependency (including compiled ones such
+as `dplyr` and `vctrs`) also arrives as a binary. Binaries are built for the
+current R release and the one before it, so update R first if you are
+more than a release behind. If anything goes wrong, see
+[Installation and troubleshooting](https://tidybiotek.in4metrix.dev/articles/installation.html).
 
-``` r
-remotes::install_github("jmozez/tidyvisor")
+**For developers only:** installing from GitHub with
+`pak::pak("jmozez/tidybiotek")` or `remotes::install_github("jmozez/tidybiotek")`
+builds from source. tidybiotek is pure R with no compiled code, so that
+needs no compiler for tidybiotek itself. If a dependency also has to be
+built from source, Windows needs
+[Rtools](https://cran.r-project.org/bin/windows/Rtools/) and macOS needs
+the Xcode command-line tools (and gfortran for some packages). Most users
+should use the r-universe line above instead.
+
+[tidyvisor](https://tidyvisor.in4metrix.dev) is the companion
+statistical advisor for study design, power, assumptions and
+interpretation. It is optional: tidybiotek works on its own. Install it
+from r-universe in the same way:
+
+```r
+install.packages(
+  "tidyvisor",
+  repos = c("https://jmozez.r-universe.dev", "https://cloud.r-project.org")
+)
 ```
 
 ## Sequences
