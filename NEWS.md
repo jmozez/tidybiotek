@@ -1,5 +1,7 @@
 # tidybiotek (development version)
 
+* Installation instructions now recommend r-universe binaries, and there
+  is a new Installation and troubleshooting article.
 * New `bio_align()` for pairwise global (Needleman-Wunsch) and local
   (Smith-Waterman) alignment of DNA, RNA or protein sequences with affine
   gap penalties (Gotoh 1982) and the BLOSUM62 matrix. Scores match
