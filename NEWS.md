@@ -13,6 +13,11 @@
   amplification efficiency with a confidence interval, the linearity and
   the dynamic range, flagged against the MIQE guidelines. The
   amplification factors feed into `bio_qpcr_ddct()`.
+* `bio_bmd()`: benchmark dose (BMD) with BMDL and BMDU from fitted
+  dose-response curves, with relative (EFSA default, 5%), standard
+  deviation (hybrid) or absolute benchmark responses (EFSA Scientific
+  Committee 2022). The BMD matches `drc::ED()` at the same response level,
+  and its delta-method interval agrees with a parametric bootstrap.
 
 # tidybiotek 0.1.0
 

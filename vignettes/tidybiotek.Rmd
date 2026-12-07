@@ -1,0 +1,117 @@
+---
+title: "Get started with tidybiotek"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get started with tidybiotek}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5,
+  dpi = 110, message = FALSE
+)
+```
+
+tidybiotek covers the everyday analyses of a biotechnology lab: sequences,
+assays, bioprocess kinetics and omics. Every function takes a data frame
+and returns a tibble, so the steps chain with the pipe and the results go
+straight into dplyr, ggplot2 and tidymodels.
+
+```{r}
+library(tidybiotek)
+library(dplyr)
+library(ggplot2)
+```
+
+## Sequences
+
+`ecoli_cds` holds 76 coding sequences of *Escherichia coli* K-12 from NCBI
+RefSeq. Translate them, measure GC content by codon position and the codon
+adaptation index (CAI), and compare ribosomal protein genes, which are
+highly expressed, with other genes:
+
+```{r}
+ecoli_cds |>
+  bio_translate(sequence, code = "bacterial", to_stop = TRUE, start_as_met = TRUE) |>
+  bio_gc_content(sequence, by_position = TRUE) |>
+  bio_cai(sequence) |>
+  group_by(class) |>
+  summarise(genes = n(), gc3 = mean(gc3), cai = mean(cai))
+```
+
+Highly expressed genes use the preferred codons (higher CAI). Primer melting
+temperatures use the nearest-neighbour method:
+
+```{r}
+tibble(primer = c("GTAAAACGACGGCCAGT", "CAGGAAACAGCTATGAC")) |>
+  bio_primer_tm(primer)
+```
+
+## Dose-response and potency
+
+A four-parameter logistic curve per compound gives the IC50 (inhibitors)
+or EC50 (activators) with a confidence interval:
+
+```{r}
+fit <- bio_dose_response(dose_response_sim, dose, response, .by = compound)
+fit |> select(compound, type, ec50, ec50_low, ec50_high, hill)
+autoplot(fit)
+```
+
+## Relative expression by qPCR
+
+The delta-delta Ct method against two reference genes:
+
+```{r}
+q <- bio_qpcr_ddct(qpcr_sim, ct, gene, sample, treatment,
+  reference_genes = c("gapA", "rpoD"), control = "control"
+)
+tidy(q) |>
+  filter(treatment != "control") |>
+  select(gene, treatment, fold_change, conf.low, conf.high)
+```
+
+## Enzyme kinetics
+
+Michaelis-Menten parameters for the treated and untreated enzyme
+(`puromycin_kinetics`, the classic `Puromycin` data), fitted by non-linear
+least squares:
+
+```{r}
+kin <- bio_enzyme_kinetics(puromycin_kinetics, substrate, rate, .by = state)
+kin
+autoplot(kin)
+```
+
+## Differential expression and enrichment
+
+```{r}
+de <- bio_diff_expr(expression_sim, gene, sample, count, condition,
+  treatment = "stress", reference = "control", transform = "log2_cpm"
+)
+glance(de)
+bio_enrich(de, feature, p_adj < 0.05 & log2fc > 0, gene_sets_sim) |>
+  select(gene_set, overlap, fold_enrichment, p_adj) |>
+  head(3)
+```
+
+## Ask tidyvisor
+
+`bio_interpret()` explains a result in plain sentences, with what to do
+next and how to report it (and `tidyvisor::tidyvisor()` calls it for you):
+
+```{r}
+bio_interpret(fit)
+```
+
+`bio_advise()` recommends the analysis and the design before the data are
+collected, for example `bio_advise(data, "qpcr")`.
+
+## Data
+
+`ecoli_cds` comes from NCBI RefSeq NC_000913.3, `dnase_elisa` and
+`puromycin_kinetics` are the classic R datasets `DNase` and `Puromycin`.
+The other example data are simulated to show the methods; they are not
+measurements.
