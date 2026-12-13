@@ -1,4 +1,4 @@
-# tidybiotek (development version)
+# tidybiotek 0.1.0
 
 * Installation instructions now recommend r-universe binaries, and there
   is a new Installation and troubleshooting article.
@@ -20,8 +20,6 @@
   deviation (hybrid) or absolute benchmark responses (EFSA Scientific
   Committee 2022). The BMD matches `drc::ED()` at the same response level,
   and its delta-method interval agrees with a parametric bootstrap.
-
-# tidybiotek 0.1.0
 
 * First version, with modules for sequences, assays, bioprocess kinetics
   and omics, tibble subclasses built with vctrs, recipes steps, rsample
