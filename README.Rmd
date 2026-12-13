@@ -27,6 +27,7 @@ knitr::opts_chunk$set(
 [![Website](https://img.shields.io/badge/website-tidybiotek.in4metrix.dev-1A9E93)](https://tidybiotek.in4metrix.dev)
 [![Advice with tidyvisor](https://img.shields.io/badge/advice%20with-tidyvisor-1A9E93)](https://tidyvisor.in4metrix.dev)
 [![Maps with tidymapr](https://img.shields.io/badge/maps%20with-tidymapr-11376B)](https://tidymapr.in4metrix.dev)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25144925.svg)](https://doi.org/10.5281/zenodo.25144925)
 <!-- badges: end -->
 
 **tidybiotek** brings applied biotechnology bioinformatics into the
