@@ -45,8 +45,10 @@ test_that("bio_interpret() explains each kind of result", {
   eff <- bio_qpcr_efficiency(std, ct, copies, .by = gene)
   ei <- bio_interpret(eff)$sections
   expect_match(ei$`Standard curves`[1], "^a: efficiency 100%")
-  expect_match(ei$`Standard curves`[2], "not acceptable (efficiency outside 90 to 110%)",
-    fixed = TRUE)
+  expect_match(
+    ei$`Standard curves`[2], "not acceptable (efficiency outside 90 to 110%)",
+    fixed = TRUE
+  )
   expect_match(ei$`Standard curves`[1], "R^2 = 0.99", fixed = TRUE)
   expect_true(any(grepl("inhibitors", ei$`What to do next`)))
   expect_error(bio_interpret(1), "cannot explain")
