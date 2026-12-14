@@ -1,3 +1,12 @@
+# tidybiotek (development version)
+
+* `bio_interpret()` now explains growth curves from `bio_growth_curve()`
+  (growth rate, doubling time, lag and fold increase, with what to check
+  next and what to report) and qPCR standard curves from
+  `bio_qpcr_efficiency()` (efficiency with its interval, linearity and
+  range against the MIQE limits). Before, both gave an error, so
+  tidyvisor could not explain them either.
+
 # tidybiotek 0.1.0
 
 * Installation instructions now recommend r-universe binaries, and there
