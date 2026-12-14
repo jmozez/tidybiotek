@@ -232,10 +232,18 @@ bio_interpret.bio_assay <- function(x, ...) {
     },
     qpcr_standard = {
       pct <- function(v) bio_num(100 * v)
+      why <- vapply(seq_len(nrow(x)), function(i) {
+        paste(c(
+          if (x$efficiency[i] < 0.9 || x$efficiency[i] > 1.1) "efficiency outside 90 to 110%",
+          if (x$r_squared[i] < 0.98) "R^2 below 0.98",
+          if (x$slope[i] >= 0) "slope not negative"
+        ), collapse = "; ")
+      }, "")
+      verdict <- ifelse(x$acceptable, "acceptable", paste0("not acceptable (", why, ")"))
       lines <- sprintf(
         "%s: efficiency %s%% (95%% CI %s to %s%%), R^2 = %s, slope %s, over %s log10 units: %s.",
-        lab, pct(x$efficiency), pct(x$efficiency.low), pct(x$efficiency.high), bio_num(x$r_squared), bio_num(x$slope),
-        bio_num(x$range_log10), ifelse(x$acceptable, "acceptable", "outside 90-110% efficiency or R^2 below 0.98")
+        lab, pct(x$efficiency), pct(x$efficiency.low), pct(x$efficiency.high),
+        formatC(x$r_squared, digits = 4, format = "f"), bio_num(x$slope), bio_num(x$range_log10), verdict
       )
       after <- c(
         if (any(!x$acceptable)) "For an assay outside the limits, look for inhibitors, pipetting error or primer dimers (melt curve) before using it.",
