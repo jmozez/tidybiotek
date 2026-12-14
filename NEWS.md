@@ -1,4 +1,4 @@
-# tidybiotek (development version)
+# tidybiotek 0.1.1
 
 * `bio_interpret()` now explains growth curves from `bio_growth_curve()`
   (growth rate, doubling time, lag and fold increase, with what to check
