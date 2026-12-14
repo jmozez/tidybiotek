@@ -104,7 +104,7 @@ bio_interpret <- function(x, ...) UseMethod("bio_interpret")
 bio_interpret.default <- function(x, ...) {
   cli::cli_abort(c(
     "tidybiotek cannot explain an object of class {.cls {class(x)}}.",
-    i = "It explains the results of {.fn bio_dose_response}, {.fn bio_qpcr_ddct}, {.fn bio_elisa_quant}, {.fn bio_enzyme_kinetics}, {.fn bio_monod_growth}, {.fn bio_diff_expr} and {.fn bio_enrich}."
+    i = "It explains the results of {.fn bio_dose_response}, {.fn bio_qpcr_ddct}, {.fn bio_elisa_quant}, {.fn bio_enzyme_kinetics}, {.fn bio_monod_growth}, {.fn bio_growth_curve}, {.fn bio_qpcr_efficiency}, {.fn bio_diff_expr} and {.fn bio_enrich}."
   ))
 }
 
@@ -205,6 +205,56 @@ bio_interpret.bio_assay <- function(x, ...) {
         c("mu_max and Ks are correlated: compare reactors on both, with intervals.", "Use several reactors per condition before comparing conditions."),
         c("Figure: biomass and substrate over time with the fitted model (autoplot(fit)).", bio_fig_rules, bio_methods("the Monod model, initial conditions and how biomass was measured"))
       )
+    },
+    growth_curve = {
+      logged <- identical(meta$transform, "log")
+      model <- c(gompertz = "Gompertz", logistic = "logistic", richards = "Richards", baranyi = "Baranyi")[[meta$model]]
+      lines <- sprintf(
+        "%s: maximum specific growth rate mu_max = %s per unit of %s (doubling time %s), lag %s, %s%s.",
+        lab, bio_num(x$mu_max), meta$x, bio_num(x$doubling_time), bio_num(x$lambda),
+        if (logged) sprintf("population rising %s-fold over the curve (A = %s on the natural log scale)", bio_num(exp(x$A)), bio_num(x$A)) else sprintf("an increase of A = %s in %s", bio_num(x$A), meta$y),
+        ifelse(x$converged, "", "; the fit did not converge")
+      )
+      lines <- c(sprintf("%s model fitted to %s.", paste0(toupper(substr(model, 1, 1)), substring(model, 2)), if (logged) sprintf("the natural log of %s", meta$y) else meta$y), lines)
+      after <- c(
+        if (nrow(x) > 1) "Compare cultures on mu_max and lag with their intervals (tidy(fit)): replicate cultures, not time points, are the independent units.",
+        if (any(x$lambda <= 0, na.rm = TRUE)) "A lag at or below zero means the culture was already growing when sampling began: start earlier if the lag matters.",
+        "Choose between the Gompertz, logistic, Richards and Baranyi models by AIC (glance(fit)) and check the fit in the plot; the Baranyi model is the usual choice in food microbiology.",
+        if (!logged) "With transform = \"none\" the parameters are in the units of the values: check they were already natural logs, or mu_max is not a specific growth rate."
+      )
+      paper <- c(
+        sprintf("Results: 'The maximum specific growth rate of %s was %s per %s (doubling time %s), after a lag of %s.'", lab[1], bio_num(x$mu_max[1]), meta$x, bio_num(x$doubling_time[1]), bio_num(x$lambda[1])),
+        "Figure: log population size against time with the fitted curves over the points: autoplot(fit)",
+        "Figure style for journals: one column (about 85 mm); population on a log axis; units on every axis; text at least 8 pt; vector PDF.",
+        bio_methods(sprintf("the %s growth model (%s), fitted by least squares to the natural log of population size, how population was measured, and the number of replicate cultures", model, if (meta$model == "baranyi") "Baranyi and Roberts 1994" else "Zwietering et al. 1990"))
+      )
+      bio_interp(list(Growth = lines), after, paper)
+    },
+    qpcr_standard = {
+      pct <- function(v) bio_num(100 * v)
+      why <- vapply(seq_len(nrow(x)), function(i) {
+        paste(c(
+          if (x$efficiency[i] < 0.9 || x$efficiency[i] > 1.1) "efficiency outside 90 to 110%",
+          if (x$r_squared[i] < 0.98) "R^2 below 0.98",
+          if (x$slope[i] >= 0) "slope not negative"
+        ), collapse = "; ")
+      }, "")
+      verdict <- ifelse(x$acceptable, "acceptable", paste0("not acceptable (", why, ")"))
+      lines <- sprintf(
+        "%s: efficiency %s%% (95%% CI %s to %s%%), R^2 = %s, slope %s, over %s log10 units: %s.",
+        lab, pct(x$efficiency), pct(x$efficiency.low), pct(x$efficiency.high),
+        formatC(x$r_squared, digits = 4, format = "f"), bio_num(x$slope), bio_num(x$range_log10), verdict
+      )
+      after <- c(
+        if (any(!x$acceptable)) "For an assay outside the limits, look for inhibitors, pipetting error or primer dimers (melt curve) before using it.",
+        if (any(x$range_log10 < 3)) "A standard curve over fewer than 3 log10 units gives an imprecise slope; MIQE asks for at least 3, ideally 5 to 6.",
+        "If efficiencies differ between the target and reference genes, pass the amplification factors as efficiency to bio_qpcr_ddct() (the Pfaffl method)."
+      )
+      paper <- c(
+        "Results: give each assay's efficiency with its interval, R^2 and dynamic range, in a table or the supplement.",
+        bio_methods("the dilution series (range and replicates), the efficiency from the slope of Ct on log10 quantity; follow the MIQE guidelines")
+      )
+      bio_interp(list(`Standard curves` = lines), after, paper)
     },
     cli::cli_abort("No interpretation for assay type {.val {meta$assay}}.")
   )
